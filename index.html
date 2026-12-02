@@ -1,0 +1,1085 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101714">
+<title>À qui le tour ? — Carnet de scores</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #101714;
+    --panel: #1b2620;
+    --border: #35433a;
+    --text: #f5f5ec;
+    --muted: #a4b3a9;
+    --green: #83d6a4;
+    --gold: #efc477;
+    --red: #ef9696;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #263b2e, var(--bg) 65%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+main {
+    max-width: 1050px;
+    margin: auto;
+    padding: 22px 15px 40px;
+}
+
+header {
+    text-align: center;
+    padding: 20px 0 30px;
+}
+
+.logo { font-size: 45px; }
+
+h1 {
+    font-size: clamp(30px, 6vw, 46px);
+    margin: 8px 0;
+    letter-spacing: -1.5px;
+}
+
+h2 { font-size: 20px; margin: 0 0 16px; }
+h3 { margin: 0 0 8px; }
+
+p { color: var(--muted); line-height: 1.5; }
+
+button, input, select {
+    font: inherit;
+    min-height: 44px;
+    border-radius: 12px;
+}
+
+button {
+    border: 1px solid var(--border);
+    background: #28372e;
+    color: var(--text);
+    padding: 11px 15px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+}
+
+button:hover { background: #3a4d40; }
+button:active { transform: scale(.98); }
+button:disabled { opacity: .35; cursor: default; }
+
+input, select {
+    background: #111a15;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    width: 100%;
+    font-size: 16px;
+}
+
+input:focus, select:focus {
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+}
+
+nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 19px 5px;
+    font-size: 15px;
+}
+
+nav button span { font-size: 30px; }
+
+nav button.active {
+    background: #354e3e;
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.toolbar > strong { margin-right: auto; }
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.player {
+    border: 1px solid var(--border);
+    background: #151f19;
+    padding: 17px;
+    border-radius: 15px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.player.current {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.player.winner {
+    border-color: var(--gold);
+    background: #3b3423;
+}
+
+.player-name {
+    background: transparent;
+    border: 0;
+    width: 100%;
+    padding: 5px;
+    overflow-wrap: anywhere;
+}
+
+.score {
+    font-size: clamp(29px, 6vw, 42px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+    margin: 6px 0;
+}
+
+.small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.current-label {
+    color: var(--green);
+    font-size: 12px;
+    min-height: 18px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.progress {
+    height: 7px;
+    border-radius: 20px;
+    background: #344239;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress div {
+    height: 100%;
+    background: var(--green);
+    border-radius: 20px;
+}
+
+.primary {
+    background: var(--green);
+    color: #102719;
+    border-color: var(--green);
+}
+
+.primary:hover { background: #a4edbe; }
+
+.danger { color: var(--red); }
+
+.turn {
+    text-align: center;
+    padding: 22px 0 10px;
+}
+
+.turn h2 {
+    color: var(--green);
+    font-size: 24px;
+}
+
+.score-input {
+    font-size: 37px;
+    text-align: center;
+    font-weight: 750;
+    margin: 8px 0 12px;
+    padding: 15px;
+}
+
+.full-width { width: 100%; }
+
+.quick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.history-row:last-child { border-bottom: 0; }
+
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+
+.victory {
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    text-align: center;
+    padding: 22px;
+    background: #3b3423;
+    color: var(--gold);
+    margin-bottom: 16px;
+}
+
+.victory strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 8px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 7px;
+    text-align: center;
+    min-width: 82px;
+}
+
+th:first-child, td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--panel);
+    text-align: left;
+    min-width: 126px;
+    z-index: 1;
+}
+
+th button {
+    padding: 6px;
+    max-width: 105px;
+    overflow-wrap: anywhere;
+}
+
+td input {
+    width: 65px;
+    text-align: center;
+    padding: 8px 3px;
+}
+
+td input.filled {
+    border-color: #578b69;
+    background: #253e2d;
+}
+
+.subtotal td {
+    background: #263b2e;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.total td {
+    font-weight: 800;
+    color: var(--gold);
+    font-size: 18px;
+    padding: 15px 7px;
+}
+
+.section td {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-top: 17px;
+}
+
+.notice {
+    font-size: 13px;
+    color: var(--gold);
+    margin: 8px 0;
+}
+
+footer {
+    color: var(--muted);
+    text-align: center;
+    padding-top: 15px;
+    font-size: 12px;
+}
+
+@media (max-width: 480px) {
+    main { padding: 12px 10px 30px; }
+    .panel { padding: 13px; }
+    .player-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+    <div class="logo">🏆</div>
+    <h1>À qui le tour ?</h1>
+    <p>Les jeux passent, les scores restent.</p>
+</header>
+
+<nav>
+    <button data-game="10000" onclick="switchGame('10000')">
+        <span>🎲</span>10 000
+    </button>
+    <button data-game="darts" onclick="switchGame('darts')">
+        <span>🎯</span>Fléchettes
+    </button>
+    <button data-game="yams" onclick="switchGame('yams')">
+        <span>🎲</span>Yams
+    </button>
+</nav>
+
+<div id="app"></div>
+
+<footer>
+    <span id="save-status">💾 Sauvegarde automatique</span>
+    <p>À qui le tour ? · Bon jeu à tous !</p>
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+const STORAGE = "a-qui-le-tour-v1";
+
+const categories = [
+    { id: "ones", label: "As", max: 5, multiple: 1 },
+    { id: "twos", label: "Deux", max: 10, multiple: 2 },
+    { id: "threes", label: "Trois", max: 15, multiple: 3 },
+    { id: "fours", label: "Quatre", max: 20, multiple: 4 },
+    { id: "fives", label: "Cinq", max: 25, multiple: 5 },
+    { id: "sixes", label: "Six", max: 30, multiple: 6 },
+    { id: "threeKind", label: "Brelan", max: 30 },
+    { id: "fourKind", label: "Carré", max: 30 },
+    { id: "full", label: "Full", max: 25, fixed: true },
+    { id: "smallStraight", label: "Petite suite", max: 30, fixed: true },
+    { id: "largeStraight", label: "Grande suite", max: 40, fixed: true },
+    { id: "yams", label: "Yams", max: 50, fixed: true },
+    { id: "chance", label: "Chance", max: 30 }
+];
+
+function newPlayer(name) {
+    return {
+        name,
+        sheet: {}
+    };
+}
+
+function newGame(mode = "10000", names = ["Joueur 1", "Joueur 2"]) {
+    return {
+        mode,
+        players: names.map(newPlayer),
+        history: []
+    };
+}
+
+function initialState() {
+    return {
+        active: "10000",
+        games: {
+            "10000": newGame("10000"),
+            darts: newGame("501"),
+            yams: newGame("yams")
+        }
+    };
+}
+
+function load() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE));
+        if (
+            saved &&
+            saved.games &&
+            saved.games["10000"] &&
+            saved.games.darts &&
+            saved.games.yams &&
+            ["10000", "darts", "yams"].includes(saved.active)
+        ) {
+            return saved;
+        }
+    } catch (e) {}
+    return initialState();
+}
+
+let state = load();
+
+function save() {
+    try {
+        localStorage.setItem(STORAGE, JSON.stringify(state));
+        document.getElementById("save-status").textContent =
+            "💾 Partie sauvegardée sur cet appareil";
+    } catch (e) {
+        document.getElementById("save-status").textContent =
+            "⚠️ Sauvegarde indisponible sur cet appareil";
+    }
+}
+
+function escapeHTML(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function number(value) {
+    return Number(value).toLocaleString("fr-FR");
+}
+
+function game() {
+    return state.games[state.active];
+}
+
+function switchGame(id) {
+    state.active = id;
+    save();
+    render();
+}
+
+function started(g) {
+    return g.history.length > 0 ||
+        g.players.some(p => Object.keys(p.sheet).length > 0);
+}
+
+function addPlayer() {
+    const g = game();
+    if (started(g) || g.players.length >= 8) return;
+    g.players.push(newPlayer("Joueur " + (g.players.length + 1)));
+    save();
+    render();
+}
+
+function removePlayer() {
+    const g = game();
+    if (started(g) || g.players.length <= 1) return;
+    g.players.pop();
+    save();
+    render();
+}
+
+function renamePlayer(index) {
+    const p = game().players[index];
+    const name = prompt("Prénom du joueur :", p.name);
+
+    if (name !== null && name.trim()) {
+        p.name = name.trim().slice(0, 35);
+        save();
+        render();
+    }
+}
+
+function resetGame() {
+    if (!confirm("Commencer une nouvelle partie ? Les scores de ce jeu seront effacés.")) {
+        return;
+    }
+
+    const g = game();
+
+    state.games[state.active] = newGame(
+        g.mode,
+        g.players.map(p => p.name)
+    );
+
+    save();
+    render();
+}
+
+function changeDartsMode(mode) {
+    const g = game();
+
+    if (g.mode === mode) return;
+
+    if (started(g) && !confirm("Changer de mode et remettre les scores à zéro ?")) {
+        render();
+        return;
+    }
+
+    state.games.darts = newGame(
+        mode,
+        g.players.map(p => p.name)
+    );
+
+    save();
+    render();
+}
+
+function currentPlayer(g) {
+    return g.history.length % g.players.length;
+}
+
+function isCountdown(g) {
+    return g.mode === "301" || g.mode === "501";
+}
+
+function scores(g) {
+    const start = isCountdown(g) ? Number(g.mode) : 0;
+    const values = g.players.map(() => start);
+
+    for (const turn of g.history) {
+        if (turn.bust) continue;
+
+        values[turn.player] += isCountdown(g)
+            ? -turn.points
+            : turn.points;
+    }
+
+    return values;
+}
+
+function winner(g) {
+    const values = scores(g);
+
+    if (g.mode === "10000") {
+        return values.findIndex(v => v >= 10000);
+    }
+
+    if (isCountdown(g)) {
+        return values.findIndex(v => v === 0);
+    }
+
+    return -1;
+}
+
+function addScore(event) {
+    if (event) event.preventDefault();
+
+    const g = game();
+    if (winner(g) !== -1) return;
+
+    const field = document.getElementById("points");
+    if (field.value.trim() === "") return;
+
+    const points = Number(field.value);
+
+    if (!Number.isSafeInteger(points) || points < 0) {
+        alert("Entre un nombre entier positif ou zéro.");
+        return;
+    }
+
+    if (state.active === "darts" && points > 180) {
+        alert("Une volée de trois fléchettes ne peut pas dépasser 180 points.");
+        return;
+    }
+
+    const player = currentPlayer(g);
+    const before = scores(g)[player];
+
+    const bust = isCountdown(g) && points > before;
+
+    g.history.push({
+        player,
+        points,
+        bust
+    });
+
+    save();
+    render();
+}
+
+function quickScore(points) {
+    document.getElementById("points").value = points;
+}
+
+function undo() {
+    const g = game();
+    if (!g.history.length) return;
+    g.history.pop();
+    save();
+    render();
+}
+
+function playerToolbar(g) {
+    const locked = started(g);
+
+    return `
+        <div class="panel">
+            <div class="toolbar">
+                <strong>👥 ${g.players.length} joueur(s)</strong>
+                <button onclick="removePlayer()"
+                    ${locked || g.players.length <= 1 ? "disabled" : ""}>
+                    −
+                </button>
+                <button onclick="addPlayer()"
+                    ${locked || g.players.length >= 8 ? "disabled" : ""}>
+                    + Joueur
+                </button>
+            </div>
+            <p class="small">
+                Touche un prénom pour le modifier.
+                ${locked ? " Commence une nouvelle partie pour modifier le nombre de joueurs." : ""}
+            </p>
+        </div>
+    `;
+}
+
+function victoryMessage(name) {
+    return `
+        <div class="victory">
+            <div style="font-size:42px">🏆</div>
+            <strong>${escapeHTML(name)}</strong>
+            <div>Remporte la partie !</div>
+        </div>
+    `;
+}
+
+function renderClassic() {
+    const g = game();
+    const values = scores(g);
+    const win = winner(g);
+    const active = currentPlayer(g);
+    const isDarts = state.active === "darts";
+    const countDown = isCountdown(g);
+
+    let html = playerToolbar(g);
+
+    if (isDarts) {
+        html += `
+            <div class="panel">
+                <h2>Mode de jeu</h2>
+                <select onchange="changeDartsMode(this.value)">
+                    <option value="301" ${g.mode === "301" ? "selected" : ""}>301</option>
+                    <option value="501" ${g.mode === "501" ? "selected" : ""}>501</option>
+                    <option value="free" ${g.mode === "free" ? "selected" : ""}>Score libre</option>
+                </select>
+                <p class="small">
+                    ${countDown
+                        ? "Atteindre exactement zéro. Un dépassement annule la volée."
+                        : "Les points sont simplement additionnés."}
+                </p>
+            </div>
+        `;
+    }
+
+    if (win >= 0) {
+        html += victoryMessage(g.players[win].name);
+    }
+
+    html += `<div class="panel"><div class="player-grid">`;
+
+    g.players.forEach((p, i) => {
+        let progress = null;
+
+        if (g.mode === "10000") {
+            progress = values[i] / 10000 * 100;
+        } else if (countDown) {
+            progress = (1 - values[i] / Number(g.mode)) * 100;
+        }
+
+        html += `
+            <div class="player
+                ${win < 0 && active === i ? "current" : ""}
+                ${win === i ? "winner" : ""}">
+
+                <div class="current-label">
+                    ${win === i ? "🏆 Gagnant" :
+                        win < 0 && active === i ? "À toi de jouer" : ""}
+                </div>
+
+                <button class="player-name" onclick="renamePlayer(${i})">
+                    ${escapeHTML(p.name)} ✎
+                </button>
+
+                <div class="score">${number(values[i])}</div>
+
+                <div class="small">
+                    ${countDown ? "Points restants" : "Points"}
+                </div>
+
+                ${progress !== null ? `
+                    <div class="progress">
+                        <div style="width:${Math.max(0, Math.min(100, progress))}%"></div>
+                    </div>
+                ` : ""}
+            </div>
+        `;
+    });
+
+    html += `</div></div>`;
+
+    if (win < 0) {
+        const shortcuts = isDarts
+            ? [0, 20, 40, 60, 100, 180]
+            : [0, 50, 100, 200, 500, 1000];
+
+        html += `
+            <div class="panel">
+                <div class="turn">
+                    <div class="small">TOUR ${g.history.length + 1}</div>
+                    <h2>${escapeHTML(g.players[active].name)}</h2>
+                    <p>Combien de points as-tu marqués ?</p>
+                </div>
+
+                <form onsubmit="addScore(event)">
+                    <input
+                        class="score-input"
+                        id="points"
+                        type="number"
+                        min="0"
+                        ${isDarts ? 'max="180"' : ""}
+                        step="1"
+                        inputmode="numeric"
+                        placeholder="0"
+                        aria-label="Points marqués"
+                        required
+                    >
+
+                    <div class="quick">
+                        ${shortcuts.map(v => `
+                            <button type="button" onclick="quickScore(${v})">
+                                ${number(v)}
+                            </button>
+                        `).join("")}
+                    </div>
+
+                    <button class="primary full-width" type="submit">
+                        ✓ Valider et passer au suivant
+                    </button>
+                </form>
+            </div>
+        `;
+    }
+
+    html += `
+        <div class="panel">
+            <div class="toolbar">
+                <strong>📋 Historique des tours</strong>
+                <button onclick="undo()" ${!g.history.length ? "disabled" : ""}>
+                    ↶ Annuler
+                </button>
+            </div>
+
+            ${g.history.length === 0
+                ? `<p>Aucun tour enregistré.</p>`
+                : g.history.slice(-15).reverse().map(t => `
+                    <div class="history-row">
+                        <span>${escapeHTML(g.players[t.player].name)}</span>
+                        <strong class="${t.bust || countDown ? "negative" : "positive"}">
+                            ${t.bust
+                                ? "Bust · 0"
+                                : (countDown ? "−" : "+") + number(t.points)}
+                        </strong>
+                    </div>
+                `).join("")
+            }
+        </div>
+
+        <button class="danger full-width" onclick="resetGame()">
+            ↻ Nouvelle partie
+        </button>
+    `;
+
+    return html;
+}
+
+function yamsTotals(player) {
+    const sheet = player.sheet;
+
+    const upper = categories.slice(0, 6)
+        .reduce((sum, c) => sum + (sheet[c.id] ?? 0), 0);
+
+    const lower = categories.slice(6)
+        .reduce((sum, c) => sum + (sheet[c.id] ?? 0), 0);
+
+    const bonus = upper >= 63 ? 35 : 0;
+
+    const completed = categories.filter(c =>
+        Object.prototype.hasOwnProperty.call(sheet, c.id)
+    ).length;
+
+    return {
+        upper,
+        lower,
+        bonus,
+        total: upper + lower + bonus,
+        completed
+    };
+}
+
+function setYamsScore(playerIndex, id, input) {
+    const g = game();
+    const p = g.players[playerIndex];
+    const c = categories.find(item => item.id === id);
+
+    const value = input.value.trim();
+
+    if (value === "") {
+        delete p.sheet[id];
+    } else {
+        const points = Number(value);
+
+        const invalid =
+            !Number.isInteger(points) ||
+            points < 0 ||
+            points > c.max ||
+            (c.multiple && points % c.multiple !== 0) ||
+            (c.fixed && points !== 0 && points !== c.max) ||
+            (id === "chance" && points !== 0 && points < 5);
+
+        if (invalid) {
+            alert(
+                c.fixed
+                    ? `Cette case vaut 0 ou ${c.max} points.`
+                    : `Score invalide pour la catégorie ${c.label}.`
+            );
+
+            input.value = p.sheet[id] ?? "";
+            return;
+        }
+
+        p.sheet[id] = points;
+    }
+
+    input.classList.toggle("filled", input.value !== "");
+    save();
+    refreshYams();
+}
+
+function refreshYams() {
+    const g = game();
+    const totals = g.players.map(yamsTotals);
+
+    totals.forEach((t, i) => {
+        for (const key of ["upper", "bonus", "lower", "total"]) {
+            const cell = document.getElementById(`${key}-${i}`);
+
+            if (cell) cell.textContent = number(t[key]);
+        }
+
+        const progress = document.getElementById(`completed-${i}`);
+
+        if (progress) {
+            progress.textContent = `${t.completed}/13`;
+        }
+    });
+
+    const finished = totals.every(t => t.completed === 13);
+    const result = document.getElementById("yams-result");
+
+    if (finished) {
+        const best = Math.max(...totals.map(t => t.total));
+
+        const names = g.players
+            .filter((p, i) => totals[i].total === best)
+            .map(p => p.name);
+
+        result.innerHTML = names.length > 1
+            ? `
+                <div class="victory">
+                    🏆 Égalité !
+                    <strong>${escapeHTML(names.join(" & "))}</strong>
+                    ${best} points
+                </div>
+            `
+            : victoryMessage(names[0]);
+    } else {
+        result.innerHTML = "";
+    }
+
+    document.querySelectorAll(".yams-player-control")
+        .forEach(btn => {
+            btn.disabled = started(g) ||
+                (btn.dataset.action === "add"
+                    ? g.players.length >= 8
+                    : g.players.length <= 1);
+        });
+}
+
+function yamsRow(c, g) {
+    return `
+        <tr>
+            <td>
+                ${c.label}
+                ${c.fixed ? `<div class="small">${c.max} pts</div>` : ""}
+            </td>
+
+            ${g.players.map((p, i) => `
+                <td>
+                    <input
+                        class="${p.sheet[c.id] !== undefined ? "filled" : ""}"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        max="${c.max}"
+                        step="1"
+                        value="${p.sheet[c.id] ?? ""}"
+                        placeholder="–"
+                        aria-label="${escapeHTML(p.name + " : " + c.label)}"
+                        onchange="setYamsScore(${i}, '${c.id}', this)"
+                    >
+                </td>
+            `).join("")}
+        </tr>
+    `;
+}
+
+function yamsSummary(label, key, g, cls) {
+    return `
+        <tr class="${cls}">
+            <td>${label}</td>
+            ${g.players.map((p, i) => `
+                <td id="${key}-${i}">
+                    ${number(yamsTotals(p)[key])}
+                </td>
+            `).join("")}
+        </tr>
+    `;
+}
+
+function renderYams() {
+    const g = game();
+
+    return `
+        <div class="panel">
+            <div class="toolbar">
+                <strong>👥 ${g.players.length} joueur(s)</strong>
+
+                <button
+                    class="yams-player-control"
+                    data-action="remove"
+                    onclick="removePlayer()">
+                    −
+                </button>
+
+                <button
+                    class="yams-player-control"
+                    data-action="add"
+                    onclick="addPlayer()">
+                    + Joueur
+                </button>
+            </div>
+
+            <p class="small">
+                Touche un prénom pour le modifier.
+                Le nombre de joueurs se règle avant la partie.
+            </p>
+        </div>
+
+        <div id="yams-result"></div>
+
+        <div class="panel">
+            <h2>🎲 Grille de Yams</h2>
+
+            <p class="small">
+                Inscris les points dans chaque case.
+                Un 0 correspond à une catégorie sacrifiée.
+                Une case vide reste disponible.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Combinaisons</th>
+                            ${g.players.map((p, i) => `
+                                <th>
+                                    <button onclick="renamePlayer(${i})">
+                                        ${escapeHTML(p.name)} ✎
+                                    </button>
+                                    <div class="small" id="completed-${i}"></div>
+                                </th>
+                            `).join("")}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr class="section">
+                            <td colspan="${g.players.length + 1}">Partie supérieure</td>
+                        </tr>
+
+                        ${categories.slice(0, 6).map(c => yamsRow(c, g)).join("")}
+
+                        ${yamsSummary("Sous-total", "upper", g, "subtotal")}
+                        ${yamsSummary("Bonus +35 dès 63", "bonus", g, "subtotal")}
+
+                        <tr class="section">
+                            <td colspan="${g.players.length + 1}">Partie inférieure</td>
+                        </tr>
+
+                        ${categories.slice(6).map(c => yamsRow(c, g)).join("")}
+
+                        ${yamsSummary("Sous-total", "lower", g, "subtotal")}
+                        ${yamsSummary("TOTAL", "total", g, "total")}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="notice">
+                ★ Le bonus de 35 points est automatiquement
+                attribué dès 63 points dans la partie supérieure.
+            </p>
+        </div>
+
+        <button class="danger full-width" onclick="resetGame()">
+            ↻ Nouvelle partie
+        </button>
+    `;
+}
+
+function render() {
+    document.querySelectorAll("nav button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.game === state.active
+        );
+    });
+
+    document.getElementById("app").innerHTML =
+        state.active === "yams"
+            ? renderYams()
+            : renderClassic();
+
+    if (state.active === "yams") {
+        refreshYams();
+    }
+}
+
+render();
+save();
+
+</script>
+</body>
+</html>
